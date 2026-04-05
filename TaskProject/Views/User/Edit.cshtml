@@ -1,0 +1,127 @@
+﻿@model TaskProject.Models.UserFormModel
+
+<h2 class="mb-3">Edit User</h2>
+
+@if (ViewBag.Status != null)
+{
+    <div class="alert @(ViewBag.Status ? "alert-success" : "alert-danger")">
+        @ViewBag.Message
+    </div>
+}
+
+<form asp-controller="User" asp-action="Edit" method="post" class="p-4 border rounded shadow-sm bg-light">
+
+    @Html.AntiForgeryToken()
+
+    <!-- Hidden ID -->
+    <input type="hidden" asp-for="UserId" />
+
+    <!-- User Name -->
+    <div class="mb-3">
+        <label asp-for="UserName" class="form-label"></label>
+        <input asp-for="UserName" class="form-control" onkeypress="return /[a-zA-Z\s]/.test(event.key)" />
+        <span asp-validation-for="UserName" class="text-danger"></span>
+    </div>
+
+    <!-- Country -->
+    <div class="mb-3">
+        <label asp-for="CountryId" class="form-label"></label>
+        <select asp-for="CountryId" asp-items="Model.Countries" class="form-select" id="CountryId">
+            <option value="">-- Select Country --</option>
+        </select>
+        <span asp-validation-for="CountryId" class="text-danger"></span>
+    </div>
+
+    <!-- State -->
+    <div class="mb-3">
+        <label asp-for="StateId" class="form-label"></label>
+        <select asp-for="StateId" asp-items="Model.States" class="form-select" id="StateId">
+            <option value="">-- Select State --</option>
+        </select>
+        <span asp-validation-for="StateId" class="text-danger"></span>
+    </div>
+
+    <!-- District -->
+    <div class="mb-3">
+        <label asp-for="DistrictId" class="form-label"></label>
+        <select asp-for="DistrictId" asp-items="Model.Districts" class="form-select" id="DistrictId">
+            <option value="">-- Select District --</option>
+        </select>
+        <span asp-validation-for="DistrictId" class="text-danger"></span>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Update</button>
+    <a asp-action="Index" class="btn btn-secondary">Cancel</a>
+
+</form><script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+<script>
+    $(document).ready(function () {
+
+        $('#CountryId').on('change', function () {
+
+            var countryId = $(this).val();
+            console.log("Selected CountryId:", countryId);
+
+            $('#StateId').html('<option value="">-- Select State --</option>');
+            $('#DistrictId').html('<option value="">-- Select District --</option>');
+
+            if (countryId !== "" && countryId !== "0") {
+
+                $.ajax({
+                    url: '@Url.Action("GetStates", "User")',
+                    type: 'GET',
+                    data: { countryId: countryId },
+                    success: function (data) {
+
+                        console.log("States loaded:", data);
+
+                        $.each(data, function (i, item) {
+                            $('#StateId').append(
+                                $('<option>', {
+                                    value: item.value,
+                                    text: item.text
+                                })
+                            );
+                        });
+                    },
+                    error: function (xhr) {
+                        console.log("State load failed", xhr.responseText);
+                    }
+                });
+            }
+        });
+
+
+        $('#StateId').on('change', function () {
+
+            var stateId = $(this).val();
+
+            $('#DistrictId').html('<option value="">-- Select District --</option>');
+
+            if (stateId !== "" && stateId !== "0") {
+
+                $.ajax({
+                    url: '@Url.Action("GetDistricts", "User")',
+                    type: 'GET',
+                    data: { stateId: stateId },
+                    success: function (data) {
+
+                        $.each(data, function (i, item) {
+                            $('#DistrictId').append(
+                                $('<option>', {
+                                    value: item.value,
+                                    text: item.text
+                                })
+                            );
+                        });
+                    },
+                    error: function (xhr) {
+                        console.log("District load failed", xhr.responseText);
+                    }
+                });
+            }
+        });
+
+    });
+</script>

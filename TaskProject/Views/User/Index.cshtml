@@ -1,0 +1,162 @@
+﻿@model List<TaskProject.Models.UserViewModel>
+
+<style>
+    body {
+        font-family: Arial;
+        background-color: #f5f5f5;
+    }
+
+    .container {
+        width: 90%;
+        margin: auto;
+        margin-top: 30px;
+    }
+
+    h2 {
+        color: #333;
+        margin-bottom: 10px;
+    }
+
+    .top-bar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .btn {
+        padding: 8px 15px;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+        text-decoration: none;
+        color: white;
+        font-size: 14px;
+    }
+
+    .btn-add {
+        background-color: #28a745;
+    }
+
+    .btn-edit {
+        background-color: #ffc107;
+        color: black;
+    }
+
+    .btn-delete {
+        background-color: #dc3545;
+    }
+
+    .btn:hover {
+        opacity: 0.9;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        background-color: white;
+        margin-top: 15px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+
+    th {
+        background-color: #007bff;
+        color: white;
+        padding: 12px;
+        text-align: left;
+    }
+
+    td {
+        padding: 10px;
+        border-bottom: 1px solid #ddd;
+    }
+
+    tr:hover {
+        background-color: #f1f1f1;
+    }
+
+    .action-buttons {
+        display: flex;
+        gap: 5px;
+    }
+
+    .message-box {
+        margin-top: 20px;
+        padding: 10px;
+        border-radius: 5px;
+        width: 300px;
+    }
+
+    .success {
+        background-color: #d4edda;
+        color: #155724;
+    }
+
+    .error {
+        background-color: #f8d7da;
+        color: #721c24;
+    }
+</style>
+
+<div class="container">
+
+    <div class="top-bar">
+        <h2>User List</h2>
+        <a asp-controller="User" asp-action="Add1" class="btn btn-add">+ Add User</a>
+    </div>
+    <table>
+        <thead>
+            <tr>
+                <th>User Name</th>
+                <th>Country</th>
+                <th>State</th>
+                <th>District</th>
+                <th>Edit</th>
+                <th>Delete</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model != null && Model.Count > 0)
+            {
+                foreach (var item in Model)
+                {
+                    <tr>
+                        <td>@item.UserName</td>
+                        <td>@item.Country</td>
+                        <td>@item.State</td>
+                        <td>@item.District</td>
+                        <td>
+                            <div class="action-buttons">
+                                <a asp-controller="User"
+                                   asp-action="Edit"
+                                   asp-route-id="@item.UserId"
+                                   class="btn btn-edit">
+                                    Edit
+                                </a>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="action-buttons">
+                                <form asp-action="Delete" asp-controller="User" method="post"
+                                      onsubmit="return confirm('Are you sure to delete?');">
+
+                                    <input type="hidden" name="id" value="@item.UserId" />
+
+                                    <button type="submit" class="btn btn-delete">
+                                        Delete
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            }
+            else
+            {
+                <tr>
+                    <td colspan="5" style="text-align:center;">No Data Found</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+</div>
